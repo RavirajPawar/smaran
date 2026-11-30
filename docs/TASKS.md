@@ -6,10 +6,10 @@
 - [x] **T1.3** Create `TaskRepository` and `TaskViewModel` exposing `StateFlow` for all 3 tabs + add/plan/complete/delete actions.
 
 ## Phase 2: 3-Tab Minimalist UI
-- [ ] **T2.1** Build main `Scaffold` with bottom navigation bar (`Todo`, `Planned`, `Done`) and a floating Mic button.
-- [ ] **T2.2** Build `TodoScreen` (list of cards + tap-to-open Date & Time picker dialog that moves item to `Planned`).
-- [ ] **T2.3** Build `PlannedScreen` (sorted by `plannedAt ASC` with formatted date/time + checkbox to move to `Done`).
-- [ ] **T2.4** Build `DoneScreen` (read-only completed stack + icon/swipe to delete permanently).
+- [x] **T2.1** Build main `Scaffold` with bottom navigation bar (`Todo`, `Planned`, `Done`) and a floating Mic button.
+- [x] **T2.2** Build `TodoScreen` (list of cards + tap-to-open Date & Time picker dialog that moves item to `Planned`).
+- [x] **T2.3** Build `PlannedScreen` (sorted by `plannedAt ASC` with formatted date/time + checkbox to move to `Done`).
+- [x] **T2.4** Build `DoneScreen` (read-only completed stack + icon/swipe to delete permanently).
 
 ## Phase 3: Offline Voice Capture
 - [ ] **T3.1** Add `RECORD_AUDIO` permission handling with a clean runtime permission prompt.
