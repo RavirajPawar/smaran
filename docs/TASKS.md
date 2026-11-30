@@ -1,0 +1,25 @@
+# Smaran — Task Tracker
+
+## Phase 1: Skeleton & Database
+- [ ] **T1.1** Configure Gradle dependencies: Room, KSP, Material 3, Compose Navigation, Lifecycle ViewModel.
+- [ ] **T1.2** Create `TaskEntity`, `TaskStatus` enum, `TaskDao` (3 Flow queries: Todo, Planned, Done), and `AppDatabase`.
+- [ ] **T1.3** Create `TaskRepository` and `TaskViewModel` exposing `StateFlow` for all 3 tabs + add/plan/complete/delete actions.
+
+## Phase 2: 3-Tab Minimalist UI
+- [ ] **T2.1** Build main `Scaffold` with bottom navigation bar (`Todo`, `Planned`, `Done`) and a floating Mic button.
+- [ ] **T2.2** Build `TodoScreen` (list of cards + tap-to-open Date & Time picker dialog that moves item to `Planned`).
+- [ ] **T2.3** Build `PlannedScreen` (sorted by `plannedAt ASC` with formatted date/time + checkbox to move to `Done`).
+- [ ] **T2.4** Build `DoneScreen` (read-only completed stack + icon/swipe to delete permanently).
+
+## Phase 3: Offline Voice Capture
+- [ ] **T3.1** Add `RECORD_AUDIO` permission handling with a clean runtime permission prompt.
+- [ ] **T3.2** Build `OfflineSpeechManager` wrapping Android `SpeechRecognizer` with `EXTRA_PREFER_OFFLINE = true` (graceful error/no-match handling).
+- [ ] **T3.3** Wire Mic FAB to start listening, show live "Listening..." state, and auto-insert result into `Todo`.
+
+## Phase 4: Realme Gesture Trigger
+- [ ] **T4.1** Create `QuickCaptureActivity` (transparent/minimal UI, `showWhenLocked = true`) that starts `OfflineSpeechManager` immediately on launch, saves to `Todo`, vibrates briefly, and finishes itself.
+- [ ] **T4.2** Expose `QuickCaptureActivity` as a selectable launcher activity (label `"Smaran Quick Voice"`) so Realme Screen-Off Gesture (`M` or `W`) can map directly to it.
+
+## Phase 5: Polish (v1.1)
+- [ ] **T5.1** Add local `AlarmManager` / notification reminder when a `Planned` item's time arrives.
+- [ ] **T5.2** Add swipe-to-delete and quick text edit on `Todo` items (in case offline STT mishears local names).
