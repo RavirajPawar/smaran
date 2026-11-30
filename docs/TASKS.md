@@ -1,9 +1,9 @@
 # Smaran — Task Tracker
 
 ## Phase 1: Skeleton & Database
-- [ ] **T1.1** Configure Gradle dependencies: Room, KSP, Material 3, Compose Navigation, Lifecycle ViewModel.
-- [ ] **T1.2** Create `TaskEntity`, `TaskStatus` enum, `TaskDao` (3 Flow queries: Todo, Planned, Done), and `AppDatabase`.
-- [ ] **T1.3** Create `TaskRepository` and `TaskViewModel` exposing `StateFlow` for all 3 tabs + add/plan/complete/delete actions.
+- [x] **T1.1** Configure Gradle dependencies: Room, KSP, Material 3, Compose Navigation, Lifecycle ViewModel.
+- [x] **T1.2** Create `TaskEntity`, `TaskStatus` enum, `TaskDao` (3 Flow queries: Todo, Planned, Done), and `AppDatabase`.
+- [x] **T1.3** Create `TaskRepository` and `TaskViewModel` exposing `StateFlow` for all 3 tabs + add/plan/complete/delete actions.
 
 ## Phase 2: 3-Tab Minimalist UI
 - [ ] **T2.1** Build main `Scaffold` with bottom navigation bar (`Todo`, `Planned`, `Done`) and a floating Mic button.
