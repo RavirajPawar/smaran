@@ -12,9 +12,9 @@
 - [x] **T2.4** Build `DoneScreen` (read-only completed stack + icon/swipe to delete permanently).
 
 ## Phase 3: Offline Voice Capture
-- [ ] **T3.1** Add `RECORD_AUDIO` permission handling with a clean runtime permission prompt.
-- [ ] **T3.2** Build `OfflineSpeechManager` wrapping Android `SpeechRecognizer` with `EXTRA_PREFER_OFFLINE = true` (graceful error/no-match handling).
-- [ ] **T3.3** Wire Mic FAB to start listening, show live "Listening..." state, and auto-insert result into `Todo`.
+- [x] **T3.1** Add `RECORD_AUDIO` permission handling with a clean runtime permission prompt.
+- [x] **T3.2** Build `OfflineSpeechManager` wrapping Android `SpeechRecognizer` with `EXTRA_PREFER_OFFLINE = true` (graceful error/no-match handling).
+- [x] **T3.3** Wire Mic FAB to start listening, show live "Listening..." state, and auto-insert result into `Todo`.
 
 ## Phase 4: Realme Gesture Trigger
 - [ ] **T4.1** Create `QuickCaptureActivity` (transparent/minimal UI, `showWhenLocked = true`) that starts `OfflineSpeechManager` immediately on launch, saves to `Todo`, vibrates briefly, and finishes itself.

@@ -1,38 +1,66 @@
 package com.smaran.app.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.smaran.app.voice.OfflineSpeechManager
+import com.smaran.app.voice.SpeechState
+import kotlinx.coroutines.launch
 
 enum class SmaranTab(
     val label: String,
@@ -62,11 +90,61 @@ fun SmaranApp(
     viewModel: TaskViewModel,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+
     var selectedTab by remember { mutableStateOf(SmaranTab.TODO) }
-    var showAddDialog by remember { mutableStateOf(value = false) }
+    var showManualDialog by remember { mutableStateOf(value = false) }
+
+    val speechManager = remember { OfflineSpeechManager(context) }
+    val speechState by speechManager.state.collectAsStateWithLifecycle()
+
+    DisposableEffect(speechManager) {
+        onDispose {
+            speechManager.destroy()
+        }
+    }
+
+    fun startVoiceCapture() {
+        speechManager.startListening { text ->
+            viewModel.addTask(text)
+            coroutineScope.launch {
+                snackbarHostState.showSnackbar(
+                    message = "Saved to Todo: \"$text\"",
+                )
+            }
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { isGranted ->
+        if (isGranted) {
+            startVoiceCapture()
+        } else {
+            coroutineScope.launch {
+                snackbarHostState.showSnackbar("Microphone permission is required to capture voice notes.")
+            }
+        }
+    }
+
+    fun onMicClicked() {
+        val hasPermission = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.RECORD_AUDIO,
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasPermission) {
+            startVoiceCapture()
+        } else {
+            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -101,7 +179,7 @@ fun SmaranApp(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { showAddDialog = true },
+                onClick = { onMicClicked() },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ) {
@@ -128,20 +206,151 @@ fun SmaranApp(
         }
     }
 
-    if (showAddDialog) {
-        // TODO(Phase 3): Replace with OfflineSpeechManager
+    val isListeningOrError = (speechState is SpeechState.Listening) || (speechState is SpeechState.Error)
+    if (isListeningOrError) {
+        ModalBottomSheet(
+            onDismissRequest = { speechManager.cancel() },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                when (val state = speechState) {
+                    is SpeechState.Listening -> {
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = CircleShape,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Mic,
+                                contentDescription = null,
+                                modifier = Modifier.size(32.dp),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Listening...",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = state.partialText.ifEmpty { "Speak your thought..." },
+                            style = MaterialTheme.typography.bodyLarge,
+                            textAlign = TextAlign.Center,
+                            color = if (state.partialText.isEmpty()) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                        )
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                        ) {
+                            OutlinedButton(
+                                onClick = { speechManager.cancel() },
+                            ) {
+                                Text("Cancel")
+                            }
+                            Button(
+                                onClick = { speechManager.stopListening() },
+                            ) {
+                                Text("Done Speaking")
+                            }
+                        }
+                    }
+                    is SpeechState.Error -> {
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.errorContainer,
+                                    shape = CircleShape,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ErrorOutline,
+                                contentDescription = null,
+                                modifier = Modifier.size(32.dp),
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Recognition Problem",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = state.message,
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                        ) {
+                            OutlinedButton(
+                                onClick = { speechManager.cancel() },
+                            ) {
+                                Text("Dismiss")
+                            }
+                            Button(
+                                onClick = { startVoiceCapture() },
+                            ) {
+                                Text("Try Again")
+                            }
+                        }
+                    }
+                    else -> {}
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+                TextButton(
+                    onClick = {
+                        speechManager.cancel()
+                        showManualDialog = true
+                    },
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text("Type manually instead")
+                }
+            }
+        }
+    }
+
+    if (showManualDialog) {
         var taskText by remember { mutableStateOf("") }
         AlertDialog(
-            onDismissRequest = { showAddDialog = false },
-            title = { Text("Add Voice Note (Simulated)") },
+            onDismissRequest = { showManualDialog = false },
+            title = { Text("Add Todo Note") },
             text = {
                 Column {
-                    Text(
-                        text = "Phase 2 testing hook: enter task text below. Phase 3 will replace this with offline speech capture.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = taskText,
                         onValueChange = { taskText = it },
@@ -156,9 +365,13 @@ fun SmaranApp(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        if (taskText.isNotBlank()) {
-                            viewModel.addTask(taskText)
-                            showAddDialog = false
+                        val trimmed = taskText.trim()
+                        if (trimmed.isNotBlank()) {
+                            viewModel.addTask(trimmed)
+                            showManualDialog = false
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar("Saved to Todo: \"$trimmed\"")
+                            }
                         }
                     },
                     enabled = taskText.isNotBlank(),
@@ -167,7 +380,7 @@ fun SmaranApp(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) {
+                TextButton(onClick = { showManualDialog = false }) {
                     Text("Cancel")
                 }
             },
