@@ -17,8 +17,8 @@
 - [x] **T3.3** Wire Mic FAB to start listening, show live "Listening..." state, and auto-insert result into `Todo`.
 
 ## Phase 4: Realme Gesture Trigger
-- [ ] **T4.1** Create `QuickCaptureActivity` (transparent/minimal UI, `showWhenLocked = true`) that starts `OfflineSpeechManager` immediately on launch, saves to `Todo`, vibrates briefly, and finishes itself.
-- [ ] **T4.2** Expose `QuickCaptureActivity` as a selectable launcher activity (label `"Smaran Quick Voice"`) so Realme Screen-Off Gesture (`M` or `W`) can map directly to it.
+- [x] **T4.1** Create `QuickCaptureActivity` (transparent/minimal UI, `showWhenLocked = true`) that starts `OfflineSpeechManager` immediately on launch, saves to `Todo`, vibrates briefly, and finishes itself.
+- [x] **T4.2** Expose `QuickCaptureActivity` as a selectable launcher activity (label `"Smaran Quick Voice"`) so Realme Screen-Off Gesture (`M` or `W`) can map directly to it.
 
 ## Phase 5: Polish (v1.1)
 - [ ] **T5.1** Add local `AlarmManager` / notification reminder when a `Planned` item's time arrives.
