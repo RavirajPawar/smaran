@@ -2,6 +2,7 @@ package com.smaran.app.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -117,7 +118,7 @@ fun SmaranApp(
         }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
+    val audioPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
     ) { isGranted ->
         if (isGranted) {
@@ -129,6 +130,10 @@ fun SmaranApp(
         }
     }
 
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { /* Permission result handled */ }
+
     fun onMicClicked() {
         val hasPermission = ContextCompat.checkSelfPermission(
             context,
@@ -138,7 +143,7 @@ fun SmaranApp(
         if (hasPermission) {
             startVoiceCapture()
         } else {
-            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
 
@@ -194,6 +199,19 @@ fun SmaranApp(
             SmaranTab.TODO -> TodoScreen(
                 viewModel = viewModel,
                 modifier = Modifier.padding(innerPadding),
+                snackbarHostState = snackbarHostState,
+                onPlanRequested = { task, plannedAt ->
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val hasNotifPermission = ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.POST_NOTIFICATIONS,
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (!hasNotifPermission) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
+                    viewModel.planTask(task, plannedAt)
+                },
             )
             SmaranTab.PLANNED -> PlannedScreen(
                 viewModel = viewModel,

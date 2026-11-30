@@ -6,12 +6,16 @@ import androidx.lifecycle.viewModelScope
 import com.smaran.app.data.TaskEntity
 import com.smaran.app.data.TaskRepository
 import com.smaran.app.data.TaskStatus
+import com.smaran.app.reminder.ReminderScheduler
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class TaskViewModel(private val repository: TaskRepository) : ViewModel() {
+class TaskViewModel(
+    private val repository: TaskRepository,
+    private val reminderScheduler: ReminderScheduler? = null,
+) : ViewModel() {
 
     val todoTasks: StateFlow<List<TaskEntity>> = repository.todoTasks
         .stateIn(
@@ -48,14 +52,23 @@ class TaskViewModel(private val repository: TaskRepository) : ViewModel() {
         }
     }
 
+    fun insertTask(task: TaskEntity) {
+        viewModelScope.launch {
+            val id = repository.insertTask(task)
+            if ((task.status == TaskStatus.PLANNED) && (task.plannedAt != null)) {
+                reminderScheduler?.schedule(task.copy(id = id))
+            }
+        }
+    }
+
     fun planTask(task: TaskEntity, plannedAt: Long) {
         viewModelScope.launch {
-            repository.updateTask(
-                task.copy(
-                    status = TaskStatus.PLANNED,
-                    plannedAt = plannedAt,
-                ),
+            val updated = task.copy(
+                status = TaskStatus.PLANNED,
+                plannedAt = plannedAt,
             )
+            repository.updateTask(updated)
+            reminderScheduler?.schedule(updated)
         }
     }
 
@@ -67,23 +80,34 @@ class TaskViewModel(private val repository: TaskRepository) : ViewModel() {
                     completedAt = System.currentTimeMillis(),
                 ),
             )
+            reminderScheduler?.cancel(task.id)
         }
     }
 
     fun deleteTask(task: TaskEntity) {
         viewModelScope.launch {
             repository.deleteTask(task)
+            reminderScheduler?.cancel(task.id)
+        }
+    }
+
+    fun updateTaskText(task: TaskEntity, newText: String) {
+        val trimmed = newText.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            repository.updateTaskText(task, trimmed)
         }
     }
 }
 
 class TaskViewModelFactory(
     private val repository: TaskRepository,
+    private val reminderScheduler: ReminderScheduler? = null,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(TaskViewModel::class.java)) {
-            return TaskViewModel(repository) as T
+            return TaskViewModel(repository, reminderScheduler) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }

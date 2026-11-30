@@ -16,6 +16,12 @@ class TaskRepository(private val taskDao: TaskDao) {
 
     suspend fun updateTask(task: TaskEntity) = taskDao.updateTask(task)
 
+    suspend fun updateTaskText(task: TaskEntity, newText: String) =
+        taskDao.updateTaskText(task.id, newText)
+
+    suspend fun getFuturePlannedTasks(now: Long = System.currentTimeMillis()): List<TaskEntity> =
+        taskDao.getFuturePlannedTasks(now)
+
     suspend fun deleteTask(task: TaskEntity) = taskDao.deleteTask(task)
 
     suspend fun deleteTaskById(id: Long) = taskDao.deleteTaskById(id)

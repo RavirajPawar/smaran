@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: TaskViewModel by viewModels {
         val app = application as SmaranApplication
-        TaskViewModelFactory(app.repository)
+        TaskViewModelFactory(app.repository, app.reminderScheduler)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

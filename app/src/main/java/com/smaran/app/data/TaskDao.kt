@@ -29,6 +29,12 @@ interface TaskDao {
     @Update
     suspend fun updateTask(task: TaskEntity)
 
+    @Query("UPDATE tasks SET text = :newText WHERE id = :id")
+    suspend fun updateTaskText(id: Long, newText: String)
+
+    @Query("SELECT * FROM tasks WHERE status = 'PLANNED' AND plannedAt > :now ORDER BY plannedAt ASC")
+    suspend fun getFuturePlannedTasks(now: Long = System.currentTimeMillis()): List<TaskEntity>
+
     @Delete
     suspend fun deleteTask(task: TaskEntity)
 

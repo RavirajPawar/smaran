@@ -21,5 +21,10 @@
 - [x] **T4.2** Expose `QuickCaptureActivity` as a selectable launcher activity (label `"Smaran Quick Voice"`) so Realme Screen-Off Gesture (`M` or `W`) can map directly to it.
 
 ## Phase 5: Polish (v1.1)
-- [ ] **T5.1** Add local `AlarmManager` / notification reminder when a `Planned` item's time arrives.
-- [ ] **T5.2** Add swipe-to-delete and quick text edit on `Todo` items (in case offline STT mishears local names).
+- [x] **T5.1** Add local `AlarmManager` / notification reminder when a `Planned` item's time arrives.
+- [x] **T5.2** Add swipe-to-delete and quick text edit on `Todo` items (in case offline STT mishears local names).
+
+## Phase 6: Branding & Speech Polish
+- [ ] **T6.1** Design minimalist adaptive vector app icons for Smaran (main app) and Smaran Quick Voice (gesture shortcut).
+- [ ] **T6.2** Add on-device language selector (`en-IN` Indian English / `mr-IN` Marathi) in `OfflineSpeechManager` and listening UI, persisted in `SharedPreferences`.
+- [ ] **T6.3** Add `android:showWhenLocked="true"` and `android:turnScreenOn="true"` manifest attributes to `QuickCaptureActivity` for lock-screen gesture testing.
