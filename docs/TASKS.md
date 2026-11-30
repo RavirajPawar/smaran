@@ -25,6 +25,6 @@
 - [x] **T5.2** Add swipe-to-delete and quick text edit on `Todo` items (in case offline STT mishears local names).
 
 ## Phase 6: Branding & Speech Polish
-- [ ] **T6.1** Design minimalist adaptive vector app icons for Smaran (main app) and Smaran Quick Voice (gesture shortcut).
-- [ ] **T6.2** Add on-device language selector (`en-IN` Indian English / `mr-IN` Marathi) in `OfflineSpeechManager` and listening UI, persisted in `SharedPreferences`.
-- [ ] **T6.3** Add `android:showWhenLocked="true"` and `android:turnScreenOn="true"` manifest attributes to `QuickCaptureActivity` for lock-screen gesture testing.
+- [x] **T6.1** Design minimalist adaptive vector app icons for Smaran (main app) and Smaran Quick Voice (gesture shortcut).
+- [x] **T6.2** Add on-device language selector (`en-IN` Indian English / `mr-IN` Marathi) in `OfflineSpeechManager` and listening UI, persisted in `SharedPreferences`.
+- [x] **T6.3** Add `android:showWhenLocked="true"` and `android:turnScreenOn="true"` manifest attributes to `QuickCaptureActivity` for lock-screen gesture testing.

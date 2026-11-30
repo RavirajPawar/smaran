@@ -12,7 +12,6 @@ import android.speech.SpeechRecognizer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.Locale
 
 sealed interface SpeechState {
     data object Idle : SpeechState
@@ -48,7 +47,10 @@ class OfflineSpeechManager(private val context: Context) {
         }
     }
 
-    fun startListening(onResult: (String) -> Unit) {
+    fun startListening(
+        languageTag: String = SpeechPreferences(context).getLanguage().tag,
+        onResult: (String) -> Unit,
+    ) {
         runOnMainThread {
             onResultCallback = onResult
 
@@ -69,7 +71,8 @@ class OfflineSpeechManager(private val context: Context) {
                 )
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, languageTag)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             }
 
