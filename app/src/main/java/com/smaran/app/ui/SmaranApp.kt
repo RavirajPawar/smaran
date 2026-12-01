@@ -16,18 +16,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,8 +62,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smaran.app.voice.OfflineSpeechManager
-import com.smaran.app.voice.SpeechLanguage
-import com.smaran.app.voice.SpeechPreferences
 import com.smaran.app.voice.SpeechState
 import kotlinx.coroutines.launch
 
@@ -101,9 +100,6 @@ fun SmaranApp(
     var selectedTab by remember { mutableStateOf(SmaranTab.TODO) }
     var showManualDialog by remember { mutableStateOf(value = false) }
 
-    val speechPrefs = remember { SpeechPreferences(context) }
-    var currentLanguage by remember { mutableStateOf(speechPrefs.getLanguage()) }
-
     val speechManager = remember { OfflineSpeechManager(context) }
     val speechState by speechManager.state.collectAsStateWithLifecycle()
 
@@ -113,8 +109,8 @@ fun SmaranApp(
         }
     }
 
-    fun startVoiceCapture(languageTag: String = currentLanguage.tag) {
-        speechManager.startListening(languageTag) { text ->
+    fun startVoiceCapture() {
+        speechManager.startListening { text ->
             viewModel.addTask(text)
             coroutineScope.launch {
                 snackbarHostState.showSnackbar(
@@ -242,35 +238,6 @@ fun SmaranApp(
                     .padding(horizontal = 24.dp, vertical = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Language Toggle Chips
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SpeechLanguage.entries.forEach { lang ->
-                        FilterChip(
-                            selected = currentLanguage == lang,
-                            onClick = {
-                                if (currentLanguage != lang) {
-                                    currentLanguage = lang
-                                    speechPrefs.setLanguage(lang)
-                                    speechManager.cancel()
-                                    startVoiceCapture(lang.tag)
-                                }
-                            },
-                            label = {
-                                Text(
-                                    text = lang.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (currentLanguage == lang) FontWeight.Bold else FontWeight.Normal,
-                                )
-                            },
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
                 when (val state = speechState) {
                     is SpeechState.Listening -> {
                         Box(
@@ -345,7 +312,7 @@ fun SmaranApp(
                         }
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Recognition Problem",
+                            text = if (state.isLanguageUnavailable) "Language Pack Missing" else "Recognition Problem",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.error,
@@ -368,10 +335,24 @@ fun SmaranApp(
                             ) {
                                 Text("Dismiss")
                             }
-                            Button(
-                                onClick = { startVoiceCapture(currentLanguage.tag) },
-                            ) {
-                                Text("Try Again")
+                            if (state.isLanguageUnavailable) {
+                                Button(
+                                    onClick = { speechManager.downloadLanguageModel() },
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Download,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Download Pack")
+                                }
+                            } else {
+                                Button(
+                                    onClick = { startVoiceCapture() },
+                                ) {
+                                    Text("Try Again")
+                                }
                             }
                         }
                     }

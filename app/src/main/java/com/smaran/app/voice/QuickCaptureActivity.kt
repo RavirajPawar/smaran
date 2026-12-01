@@ -37,20 +37,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,7 +71,6 @@ import kotlinx.coroutines.launch
 class QuickCaptureActivity : ComponentActivity() {
 
     private lateinit var speechManager: OfflineSpeechManager
-    private lateinit var speechPrefs: SpeechPreferences
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -101,19 +99,12 @@ class QuickCaptureActivity : ComponentActivity() {
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        speechPrefs = SpeechPreferences(this)
         speechManager = OfflineSpeechManager(this)
 
         setContent {
             SmaranTheme {
                 QuickCaptureScreen(
                     speechManager = speechManager,
-                    speechPrefs = speechPrefs,
-                    onLanguageChanged = { lang ->
-                        speechPrefs.setLanguage(lang)
-                        speechManager.cancel()
-                        startVoiceCapture(lang.tag)
-                    },
                     onRetry = { startVoiceCapture() },
                     onDismiss = {
                         speechManager.cancel()
@@ -135,9 +126,9 @@ class QuickCaptureActivity : ComponentActivity() {
         }
     }
 
-    private fun startVoiceCapture(languageTag: String = speechPrefs.getLanguage().tag) {
+    private fun startVoiceCapture() {
         vibrateBriefly()
-        speechManager.startListening(languageTag) { recognizedText ->
+        speechManager.startListening { recognizedText ->
             handleFinalResult(recognizedText)
         }
     }
@@ -188,14 +179,11 @@ class QuickCaptureActivity : ComponentActivity() {
 @Composable
 fun QuickCaptureScreen(
     speechManager: OfflineSpeechManager,
-    speechPrefs: SpeechPreferences,
-    onLanguageChanged: (SpeechLanguage) -> Unit,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val speechState by speechManager.state.collectAsStateWithLifecycle()
-    var currentLanguage by remember { mutableStateOf(speechPrefs.getLanguage()) }
 
     BackHandler {
         onDismiss()
@@ -231,33 +219,6 @@ fun QuickCaptureScreen(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Language Toggle Chips
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SpeechLanguage.entries.forEach { lang ->
-                        FilterChip(
-                            selected = currentLanguage == lang,
-                            onClick = {
-                                if (currentLanguage != lang) {
-                                    currentLanguage = lang
-                                    onLanguageChanged(lang)
-                                }
-                            },
-                            label = {
-                                Text(
-                                    text = lang.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (currentLanguage == lang) FontWeight.Bold else FontWeight.Normal,
-                                )
-                            },
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
                 when (val state = speechState) {
                     is SpeechState.Listening, SpeechState.Idle -> {
                         val partial = (state as? SpeechState.Listening)?.partialText.orEmpty()
@@ -323,7 +284,7 @@ fun QuickCaptureScreen(
                         }
                         Spacer(modifier = Modifier.height(18.dp))
                         Text(
-                            text = "No Speech Detected",
+                            text = if (state.isLanguageUnavailable) "Language Pack Missing" else "No Speech Detected",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.error,
@@ -346,16 +307,30 @@ fun QuickCaptureScreen(
                             ) {
                                 Text("Close")
                             }
-                            Button(
-                                onClick = onRetry,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Retry")
+                            if (state.isLanguageUnavailable) {
+                                Button(
+                                    onClick = { speechManager.downloadLanguageModel() },
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Download,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Download Pack")
+                                }
+                            } else {
+                                Button(
+                                    onClick = onRetry,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Refresh,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Retry")
+                                }
                             }
                         }
                     }
