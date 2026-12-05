@@ -88,4 +88,18 @@ object DateTimeUtils {
         val localDateTime = LocalDateTime.of(localDate, localTime)
         return localDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
     }
+
+    fun toUtcDateMillis(epochMillis: Long): Long {
+        val localDate = Instant.ofEpochMilli(epochMillis)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate()
+        return localDate.atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
+    }
+
+    fun toLocalHourMinute(epochMillis: Long): Pair<Int, Int> {
+        val localTime = Instant.ofEpochMilli(epochMillis)
+            .atZone(ZoneId.systemDefault())
+            .toLocalTime()
+        return localTime.hour to localTime.minute
+    }
 }

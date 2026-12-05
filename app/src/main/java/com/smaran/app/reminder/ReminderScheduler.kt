@@ -13,11 +13,15 @@ class ReminderScheduler(private val context: Context) {
 
     fun schedule(task: TaskEntity) {
         val plannedAt = task.plannedAt ?: return
-        if (plannedAt <= System.currentTimeMillis()) return
+        if (plannedAt <= System.currentTimeMillis()) {
+            cancel(task.id)
+            return
+        }
 
         val intent = Intent(context, ReminderReceiver::class.java).apply {
             putExtra(ReminderReceiver.EXTRA_TASK_ID, task.id)
             putExtra(ReminderReceiver.EXTRA_TASK_TEXT, task.text)
+            putExtra(ReminderReceiver.EXTRA_PLANNED_AT, plannedAt)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(

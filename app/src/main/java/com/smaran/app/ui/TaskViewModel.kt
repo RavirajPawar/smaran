@@ -63,9 +63,11 @@ class TaskViewModel(
 
     fun planTask(task: TaskEntity, plannedAt: Long) {
         viewModelScope.launch {
+            val isReschedule = (task.status == TaskStatus.PLANNED) && (task.plannedAt != plannedAt)
             val updated = task.copy(
                 status = TaskStatus.PLANNED,
                 plannedAt = plannedAt,
+                postponeCount = if (isReschedule) task.postponeCount + 1 else task.postponeCount,
             )
             repository.updateTask(updated)
             reminderScheduler?.schedule(updated)

@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Smaran</string>
+    <string name="widget_planned_description">Scrollable list of scheduled Smaran tasks sorted by time</string>
 </resources>

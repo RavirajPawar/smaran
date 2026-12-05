@@ -12,4 +12,5 @@ data class TaskEntity(
     val createdAt: Long = System.currentTimeMillis(),
     val plannedAt: Long? = null,
     val completedAt: Long? = null,
+    val postponeCount: Int = 0,
 )

@@ -134,11 +134,17 @@ fun DoneTaskCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = task.completedAt?.let { DateTimeUtils.formatCompletedDate(it) } ?: "Done",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.outline,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = task.completedAt?.let { DateTimeUtils.formatCompletedDate(it) } ?: "Done",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.outline,
+                    )
+                    if (task.postponeCount > 0) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        PostponeBadge(count = task.postponeCount)
+                    }
+                }
             }
             IconButton(onClick = onDelete) {
                 Icon(

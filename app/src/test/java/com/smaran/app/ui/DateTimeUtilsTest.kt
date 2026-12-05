@@ -50,4 +50,16 @@ class DateTimeUtilsTest {
         assertEquals(14, resultZoned.hour)
         assertEquals(30, resultZoned.minute)
     }
+
+    @Test
+    fun toUtcDateMillis_and_toLocalHourMinute_roundTrip() {
+        val localDateTime = java.time.LocalDateTime.of(2026, 12, 6, 0, 15)
+        val epochMillis = localDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+        val utcDateMillis = DateTimeUtils.toUtcDateMillis(epochMillis)
+        val (hour, minute) = DateTimeUtils.toLocalHourMinute(epochMillis)
+        val roundTripped = DateTimeUtils.combineDateAndTime(utcDateMillis, hour, minute)
+
+        assertEquals(epochMillis, roundTripped)
+    }
 }

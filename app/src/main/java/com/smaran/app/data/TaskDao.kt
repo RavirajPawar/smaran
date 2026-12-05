@@ -35,6 +35,12 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE status = 'PLANNED' AND plannedAt > :now ORDER BY plannedAt ASC")
     suspend fun getFuturePlannedTasks(now: Long = System.currentTimeMillis()): List<TaskEntity>
 
+    @Query("SELECT * FROM tasks")
+    suspend fun getAllTasks(): List<TaskEntity>
+
+    @Query("SELECT * FROM tasks WHERE status = 'PLANNED' ORDER BY plannedAt ASC")
+    suspend fun getPlannedTasksList(): List<TaskEntity>
+
     @Delete
     suspend fun deleteTask(task: TaskEntity)
 
