@@ -28,3 +28,8 @@
 - [x] **T6.1** Design minimalist adaptive vector app icons for Smaran (main app) and Smaran Quick Voice (gesture shortcut).
 - [x] **T6.2** Harden offline speech locked strictly to Indian English (`en-IN`) with lifecycle reuse (fixing Code 11) and automatic on-device model-download handling (fixing Code 13).
 - [x] **T6.3** Add `android:showWhenLocked="true"` and `android:turnScreenOn="true"` manifest attributes to `QuickCaptureActivity` for lock-screen gesture testing.
+
+## Phase 7: Cloud Sync, Planned Rescheduling & Ringing Alarm
+- [ ] **T7.1** Configure Firebase Cloud Firestore (Firebase BoM, `google-services` plugin, `INTERNET` permission) and build `FirestoreSyncManager` so all Room writes (add, edit, plan/reschedule, complete, delete) mirror to Firestore (`tasks/{id}`) and pull remote updates on launch with offline persistence enabled.
+- [ ] **T7.2** Update `PlannedScreen` so tapping a scheduled card opens Material 3 DatePicker -> TimePicker pre-filled with its existing `plannedAt`, updating Room, Firestore, and rescheduling `ReminderScheduler`.
+- [ ] **T7.3** Upgrade `ReminderReceiver` into a ringing alarm: add `AlarmSoundService` (loops device `TYPE_ALARM` ringtone on `USAGE_ALARM` + vibration) and `AlarmRingingActivity` (`showWhenLocked`, `turnScreenOn`, `USE_FULL_SCREEN_INTENT`) with **Dismiss**, **Snooze (10 min)**, and **Mark Done** actions.
